@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>Test tactile – Options</title>
+<style>
+:root{--bg:#121821;--card:#1b2430;--line:#2c3a4b;--text:#eef2f6;--muted:#93a3b5;--tq:#4fc3b8}
+@media (prefers-color-scheme: light){:root{--bg:#f4f6f9;--card:#fff;--line:#d5dde7;--text:#18212c;--muted:#5b6b7d;--tq:#0f7f76}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.4 system-ui,sans-serif}
+main{max-width:420px;margin:0 auto;padding:16px}h1{font-size:20px;margin:6px 0}p,small{color:var(--muted)}
+.ctl{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:10px 0}.ctl label{font-weight:700}
+button{font:inherit;font-weight:700;color:var(--text);background:var(--card);border:1px solid var(--line);border-radius:999px;padding:8px 14px}
+.grp{border:1px solid var(--tq);border-radius:16px;background:var(--card);margin:12px 0}
+.gh{padding:12px 34px;text-align:center;font-weight:800;font-size:17px;position:relative}.gh i{position:absolute;right:14px;font-style:normal;color:var(--muted);font-size:13px}
+.r{display:flex;align-items:center;justify-content:space-between;min-height:52px;padding:0 14px;border-top:1px solid var(--line);font-weight:700;gap:8px}
+.l{display:flex;align-items:center;gap:10px}.slot{width:30px;display:grid;place-items:center;flex:none;color:var(--muted)}
+.code{font-size:12px;font-weight:800;border:1px solid var(--muted);border-radius:5px;padding:1px 4px;color:var(--text)}
+.sw{width:46px;height:26px;border-radius:13px;background:var(--tq);position:relative;border:0;padding:0}.sw:after{content:"";position:absolute;top:3px;right:3px;width:20px;height:20px;border-radius:50%;background:#fff}.sw.off{background:#44505f}.sw.off:after{right:auto;left:3px}
+.th{display:flex;gap:6px}.th button{display:grid;place-items:center;padding:0;border-radius:11px;color:var(--muted);background:transparent;width:var(--s);height:var(--s)}
+.th button.on{border-color:var(--tq);background:rgba(79,195,184,.18);color:var(--tq)}
+#msg{min-height:24px;color:var(--tq);font-weight:700}
+</style></head><body><main>
+<h1>Test tactile des thèmes</h1>
+<p>Ouvrez cette page sur votre téléphone. Réglez la taille des boutons de thème et touchez-les : voyez à partir de quelle taille c'est confortable. Les tailles sont en pixels CSS (44 à 48 px est la recommandation courante des guides d'interface mobile).</p>
+<div class="ctl"><label>Taille : <span id="v">36</span> px</label><input id="s" type="range" min="28" max="56" value="36"></div>
+<div class="ctl"><button id="flag">Langue : drapeau</button></div>
+<div id="msg">Touchez un thème</div>
+<div class="grp"><div class="gh">⚙️ Réglages<i>▴</i></div>
+<div class="r"><span class="l"><span class="slot" id="ls">🇫🇷</span>Langue</span><span style="color:var(--muted)">Français ›</span></div>
+<div class="r"><span class="l"><span class="slot">🔊</span>Son</span><button class="sw" aria-label="Son"></button></div>
+<div class="r"><span class="l"><span class="slot">📳</span>Vibration</span><button class="sw" aria-label="Vibration"></button></div>
+<div class="r"><span class="l"><span class="slot">🌙</span>Thème</span><span class="th" id="th"></span></div></div>
+<small>Page de test uniquement : rien n'est enregistré.</small>
+<script>
+const T=[["Nuit","🌙"],["Jour","☀️"],["Papier","📄"],["Tableau","🖥️"]],th=document.getElementById("th"),msg=document.getElementById("msg");
+T.forEach(([n,i],k)=>{const b=document.createElement("button");b.textContent=i;b.setAttribute("aria-label",n);if(!k)b.className="on";
+ b.onclick=()=>{[...th.children].forEach(c=>c.className="");b.className="on";msg.textContent="Thème : "+n};th.appendChild(b)});
+const s=document.getElementById("s");function sz(){document.documentElement.style.setProperty("--s",s.value+"px");document.getElementById("v").textContent=s.value}
+s.oninput=sz;sz();
+document.querySelectorAll(".sw").forEach(b=>b.onclick=()=>b.classList.toggle("off"));
+let f=true;document.getElementById("flag").onclick=e=>{f=!f;e.target.textContent="Langue : "+(f?"drapeau":"code 2 lettres");document.getElementById("ls").innerHTML=f?"🇫🇷":'<span class="code">EN</span>'};
+</script></main></body></html>
