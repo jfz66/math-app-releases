@@ -14,7 +14,7 @@ select,.ctl button{font:inherit;color:var(--text);background:var(--surface);bord
 .panel p,small{color:var(--muted)}.vs{display:flex;flex-wrap:wrap;gap:6px}.vs button.on{border-color:var(--acc);color:var(--acc)}
 #note{font-size:14px;color:var(--muted);min-height:40px}
 #phone{margin:10px auto 30px;width:var(--w,360px);max-width:100%;border:1px solid var(--line);border-radius:18px;padding:12px;background:var(--ground)}
-.top{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;height:44px;margin-bottom:10px}.top b{text-align:center;font-size:18px}.top span{color:var(--muted);font-size:22px;text-align:center}
+.top{display:grid;grid-template-columns:44px 1fr 44px;column-gap:10px;align-items:center;min-height:52px;margin-bottom:10px}.top b{text-align:center;font-size:20px}.back{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--surface);display:grid;place-items:center;color:var(--text)}.back svg{width:22px;height:14px;transform:scaleX(-1)}
 .grp{border:1px solid var(--line);border-radius:16px;background:var(--surface);margin:0 0 12px;overflow:hidden}
 .hd{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;padding:0 14px;border:0;background:transparent;color:var(--text);font:inherit;font-weight:800;font-size:17px;text-align:left;cursor:pointer}
 .hd .t{flex:1}.c .hd{justify-content:center}.c .hd .t{flex:none}.c .hd .ch{position:absolute;right:14px}.c .hd{position:relative}
@@ -53,19 +53,21 @@ const P={gear:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3
 const ic=n=>'<svg class="i" viewBox="0 0 24 24">'+P[n]+'</svg>';
 const TH=[["dark","Nuit"],["light","Jour"],["paper","Papier"],["chalk","Tableau"]];let theme="dark";
 const V={
+ E:{nom:"E · proposition : une page centrée",note:"Proposition : plus de sous-catégorie « Réglages ». Langue, son, vibration et thème sont visibles d'emblée, sans titre ; seul « À propos » se replie, en bas. « Comment jouer » (futur « Règles ») est dans le menu. Bouton retour identique au jeu.",prop:true,how:false},
  A:{nom:"A · tout à gauche",note:"Trois blocs identiques : icône + titre à gauche, flèche à droite. Réglages se replie comme les deux autres.",centre:false,how:true,ouvert:true},
  B:{nom:"B · tout centré",note:"Mêmes blocs, titres centrés (icône collée au titre), flèche toujours à droite.",centre:true,how:true,ouvert:true},
  C:{nom:"C · sans « Comment jouer »",note:"Options = Réglages + À propos. « Comment jouer » est un bouton du menu (montré sous le cadre).",centre:false,how:false,ouvert:true},
  D:{nom:"D · une seule page à rubriques",note:"Rien à replier : petites rubriques en capitales, réglages toujours visibles, À propos en bas. « Comment jouer » dans le menu.",flat:true,how:false}};
-let v="A";
+let v="E";
 const reglages=()=>`<div class="r"><span class="l"><span class="slot"><span class="code">FR</span></span>Langue</span><span class="val">Français ›</span></div>
 <div class="r"><span class="l"><span class="slot">${ic("son")}</span>Son</span><button class="sw" data-n="Son"></button></div>
 <div class="r"><span class="l"><span class="slot">${ic("vib")}</span>Vibration</span><button class="sw" data-n="Vibration"></button></div>
 <div class="ttl"><span class="slot">${ic("theme")}</span>Thème</div><div class="tiles">${TH.map(([id,n])=>`<button data-t="${id}" class="${id===theme?"on":""}">${ic(id)}${n}</button>`).join("")}</div>`;
 const aboutTxt='<div class="about">MathApp v1.0.34 · « Les nombres et les calculs sont partout. » (texte à venir)</div>';
 const grp=(id,icon,titre,corps,ouvert)=>`<div class="grp${ouvert?"":" closed"}" data-g="${id}"><button class="hd">${ic(icon)}<span class="t">${titre}</span><span class="ch">${corps?(ouvert?"▴":"▾"):"›"}</span></button>${corps?`<div class="body">${corps}</div>`:""}</div>`;
-function draw(){const c=V[v];let h='<div class="top"><span>←</span><b>Options</b><span></span></div>';
- if(c.flat){h+=`<div class="sec">Réglages</div><div class="grp"><div class="body" style="border:0">${reglages()}</div></div><div class="sec">À propos</div><div class="grp">${aboutTxt}</div>`}
+function draw(){const c=V[v];let h='<div class="top"><span class="back"><svg viewBox="0 0 20 12"><path d="M1 6h16M12 1.5 17.5 6 12 10.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><b>Options</b><span></span></div>';
+ if(c.prop){h+=`<div class="grp"><div class="body" style="border:0">${reglages()}</div></div><div class="c">`+grp("ab","info","À propos",aboutTxt,false)+"</div>"}
+ else if(c.flat){h+=`<div class="sec">Réglages</div><div class="grp"><div class="body" style="border:0">${reglages()}</div></div><div class="sec">À propos</div><div class="grp">${aboutTxt}</div>`}
  else{h+=`<div class="${c.centre?"c":""}">`+grp("reg","gear","Réglages",reglages(),c.ouvert)+(c.how?grp("how","how","Comment jouer",null,false):"")+grp("ab","info","À propos",aboutTxt,false)+"</div>"}
  if(!c.how)h+=`<div class="menu"><small>Dans le menu principal :</small><div class="mbtn">${ic("how")}Comment jouer</div></div>`;
  document.getElementById("phone").innerHTML=h;document.getElementById("note").textContent=c.note;
