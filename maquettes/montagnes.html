@@ -76,7 +76,7 @@ function realSvg(m,arr){const ok=arr.filter(v=>isFinite(v)&&v>-500);if(ok.length
  const pts=[];for(let x=X0;x<=X1;x+=4){const e=f(x);pts.push(x+","+(H-K*(8+(e-mn)/(mx-mn||1)*(top-8))).toFixed(1))}
  const g=`M${X0},${H} L${pts.join(" L")} L${X1},${H} Z`;const sl=H-K*top*0.6;
  return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMax meet"><path d="${g}" class="near"/></svg><div class="d">relief : ${fmt(Math.round(mx))} m au plus haut point calculé</div>`}
-async function fillReal(){for(const el of document.querySelectorAll("[data-real]")){const m=L[+el.dataset.real];if(m.continent==="Antarctique"){el.innerHTML="<div class='d'>relief de l'Antarctique absent des cartes utilisées</div>";continue}try{const p=await realProfile(m);if(V!=="c")return;el.innerHTML=p?realSvg(m,p):"<div class='d'>pas de coordonnées</div>"}catch(e){el.innerHTML="<div class='d'>tuiles indisponibles</div>"}}}
+async function fillReal(){for(const el of document.querySelectorAll("[data-real]")){const m=L[+el.dataset.real];if(m.continent==="Antarctique"||/Mars|Olympus/.test(m.continent+m.nom)||!PROF[m.nom]){el.innerHTML=svg(m,"b")+"<div class='d'>"+(m.continent==="Antarctique"?"relief absent des cartes utilisées":"pas de relief terrestre")+" : dessin B (flancs asymétriques)</div>";continue}try{const p=await realProfile(m);if(V!=="c")return;el.innerHTML=p?realSvg(m,p):"<div class='d'>pas de coordonnées</div>"}catch(e){el.innerHTML="<div class='d'>tuiles indisponibles</div>"}}}
 
 function render(){const t=document.getElementById("tri").value,gr=document.getElementById("grp").value;
  let A=L.filter(m=>!gr||m.groupes.some(x=>x.includes(gr)));
