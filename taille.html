@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Taille de l'écran</title>
+<style>
+  :root { color-scheme: dark; }
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #121821; color: #eef2f6; font-family: system-ui, sans-serif; }
+  main { padding: 16px; text-align: center; }
+  .grand { font-size: 44px; font-weight: 800; color: #f2b544; font-variant-numeric: tabular-nums; }
+  p { color: #93a3b5; margin: 8px 0; }
+</style>
+</head>
+<body>
+<main>
+  <p>Zone d'affichage (pixels CSS, ceux des maquettes)</p>
+  <div class="grand" id="vue">…</div>
+  <p id="details"></p>
+  <p>Tourner le téléphone met à jour les valeurs.</p>
+</main>
+<script>
+  // Affiche la taille utile de la page, la densité et la taille physique de l'écran
+  function maj() {
+    const r = window.devicePixelRatio;
+    document.getElementById("vue").textContent = innerWidth + " × " + innerHeight;
+    document.getElementById("details").textContent =
+      "Densité : " + r + " · écran : " + screen.width + " × " + screen.height +
+      " (soit " + Math.round(screen.width * r) + " × " + Math.round(screen.height * r) + " pixels physiques)";
+  }
+  addEventListener("resize", maj);
+  maj();
+</script>
+</body>
+</html>
