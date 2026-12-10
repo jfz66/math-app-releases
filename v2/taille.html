@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Taille de l'écran</title>
+<style>
+  :root { color-scheme: dark; }
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #121821; color: #eef2f6; font-family: system-ui, sans-serif; }
+  main { padding: 16px; max-width: 420px; }
+  .grand { font-size: 44px; font-weight: 800; color: #f2b544; font-variant-numeric: tabular-nums; text-align: center; }
+  p { color: #93a3b5; margin: 8px 0; text-align: center; }
+  table { width: 100%; border-collapse: collapse; margin-top: 12px; font-variant-numeric: tabular-nums; }
+  td { padding: 7px 4px; border-top: 1px solid #263140; vertical-align: top; }
+  td:last-child { text-align: right; font-weight: 700; white-space: nowrap; }
+  .note { font-size: 14px; text-align: left; }
+  #sonde { position: fixed; left: 0; top: 0; width: 0; height: 0; visibility: hidden;
+    padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px); }
+</style>
+</head>
+<body>
+<main>
+  <p>Zone d'affichage de la page, en dp</p>
+  <div class="grand" id="vue">…</div>
+  <table>
+    <tr><td>Zone de la page (dp = pixels CSS, ceux des maquettes)</td><td id="page"></td></tr>
+    <tr><td>Écran entier (dp)</td><td id="ecran"></td></tr>
+    <tr><td>Densité (pixels physiques par dp)</td><td id="densite"></td></tr>
+    <tr><td>Densité en dpi (160 × densité)</td><td id="dpi"></td></tr>
+    <tr><td>Zone de la page (pixels physiques)</td><td id="pagepx"></td></tr>
+    <tr><td>Écran entier (pixels physiques)</td><td id="ecranpx"></td></tr>
+    <tr><td>Zones protégées (encoche, bords) : haut, droite, bas, gauche (dp)</td><td id="sures"></td></tr>
+  </table>
+  <p class="note">Sur Android, un pixel CSS du navigateur vaut un dp, et 1 dp = densité × pixels physiques. Les maquettes sont donc en dp. Le mode de navigation (trois boutons ou gestes) n'est pas visible depuis une page web. Tourner le téléphone met à jour les valeurs.</p>
+</main>
+<div id="sonde"></div>
+<script>
+  // Affiche la zone utile en dp, l'écran entier, la densité et les pixels physiques
+  function maj() {
+    const r = window.devicePixelRatio;
+    const px = (v) => Math.round(v * r);
+    document.getElementById("vue").textContent = innerWidth + " × " + innerHeight;
+    document.getElementById("page").textContent = innerWidth + " × " + innerHeight;
+    document.getElementById("ecran").textContent = screen.width + " × " + screen.height;
+    document.getElementById("densite").textContent = String(r).replace(".", ",");
+    document.getElementById("dpi").textContent = Math.round(160 * r);
+    document.getElementById("pagepx").textContent = px(innerWidth) + " × " + px(innerHeight);
+    document.getElementById("ecranpx").textContent = px(screen.width) + " × " + px(screen.height);
+    const s = getComputedStyle(document.getElementById("sonde"));
+    const v = (k) => Math.round(parseFloat(s[k]) || 0);
+    document.getElementById("sures").textContent = [v("paddingTop"), v("paddingRight"), v("paddingBottom"), v("paddingLeft")].join(", ");
+  }
+  addEventListener("resize", maj);
+  maj();
+</script>
+</body>
+</html>
