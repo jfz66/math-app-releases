@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>Montagne en image</title>
+<style>
+/* Couleurs des 4 thèmes de l'appli (src/styles.css) */
+:root{--ground:#121821;--surface:#1b2430;--line:#2c3a4b;--text:#eef2f6;--muted:#93a3b5;--tile:#f3eee2;--tile-ink:#151c26;--op:#f2b544;--op-ink:#2a1d05;--paren:#4fc3b8;--font:ui-rounded,"SF Pro Rounded","Nunito",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+:root[data-theme="light"]{--ground:#eef2f7;--surface:#fff;--line:#cfd8e3;--text:#17212c;--muted:#5a6a7c;--tile:#fdf6e6;--op:#e9a21f}
+:root[data-theme="paper"]{--ground:#f3ecdc;--surface:#fbf6ea;--line:#d8cbb0;--text:#3a2e22;--muted:#7a6a56;--tile:#fff;--op:#d9962e;--font:"Georgia","Iowan Old Style","Palatino Linotype",serif}
+:root[data-theme="chalk"]{--ground:#1e3a2f;--surface:#25463a;--line:#3b6152;--text:#f1f1e6;--muted:#b3c5b9;--tile:#f4f1e4;--op:#f0d36b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--ground);color:var(--text);font:16px/1.4 var(--font)}
+.wrap{display:flex;flex-wrap:wrap;gap:24px;justify-content:center;padding:16px}
+/* Téléphone simulé */
+.phone{width:360px;max-width:100%;height:700px;border:1px solid var(--line);border-radius:24px;overflow:hidden;display:flex;flex-direction:column;background:var(--ground)}
+.bar{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;height:52px;padding:0 8px}
+.bar b{text-align:center;font-size:20px}.bar span{width:36px;height:36px;border-radius:50%;background:var(--surface);display:grid;place-items:center;color:var(--muted)}
+.result{flex:1;position:relative;isolation:isolate;min-height:196px}
+.scenery{position:absolute;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+.scenery img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.scenery svg{position:absolute;inset:0;width:100%;height:100%}
+.scenery .near{fill:var(--line);opacity:.48}.scenery .snow{fill:var(--text);opacity:.12}
+.value-wrap{position:absolute;left:0;right:0;top:42%;display:flex;flex-direction:column;align-items:center}
+.target-line{position:absolute;bottom:calc(100% + 12px);left:50%;transform:translateX(-50%);font-size:18px;font-weight:700;color:var(--muted);white-space:nowrap}
+.value{font-size:84px;font-weight:800;line-height:1}
+.status{margin-top:18px;color:var(--muted);font-size:16px}
+.credit{position:absolute;right:8px;bottom:4px;width:22px;height:22px;border-radius:50%;font-size:13px;line-height:22px;text-align:center;color:var(--muted);opacity:.55;cursor:help}
+.name{position:absolute;left:8px;bottom:8px;font-size:11px;color:var(--muted);opacity:.55}
+.row{display:flex;justify-content:center;gap:8px;padding:10px}
+.t{width:52px;height:60px;border-radius:12px;background:var(--tile);color:var(--tile-ink);display:grid;place-items:center;font-size:30px;font-weight:800}
+.o{width:34px;height:60px;border:2px dashed var(--line);border-radius:10px}
+.pal{display:flex;justify-content:center;gap:8px;padding:8px 10px 26px}
+.p{width:52px;height:48px;border-radius:12px;background:var(--op);color:#2a1d05;display:grid;place-items:center;font-size:26px;font-weight:800}
+/* Réglages */
+.ctl{width:340px;max-width:100%;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px;font-size:15px}
+.ctl label{display:block;margin:10px 0 4px;color:var(--muted)}.ctl select,.ctl input[type=range]{width:100%}
+.ctl h1{font-size:18px;margin:0 0 4px}.ctl p{margin:6px 0;font-size:13px;color:var(--muted)}
+.chk{display:flex;gap:8px;align-items:center;margin-top:8px}.chk input{width:18px;height:18px}
+a{color:var(--op)}
+</style></head><body>
+<div class="wrap">
+ <div class="phone" id="ph">
+  <div class="bar"><span>←</span><b>4 → 24</b><span>?</span></div>
+  <div class="result">
+   <div class="scenery"><img id="img" alt="" src=""><svg id="sil" viewBox="0 0 360 260" preserveAspectRatio="xMidYMax slice"><path class="near" d="M0,260 L0,230 C60,225 110,200 150,140 C165,118 172,104 180,100 C188,104 195,118 210,140 C250,200 300,225 360,230 L360,260 Z"/><path class="snow" d="M150,140 C165,118 172,104 180,100 C188,104 195,118 210,140 C200,135 192,142 180,134 C170,142 160,134 150,140 Z"/></svg></div>
+   <div class="value-wrap"><div class="target-line">🎯 24</div><div class="value">?</div><div class="status">Posez les chiffres</div></div>
+   <div class="name" id="nom">Fuji · 3 776 m</div>
+   <div class="credit" id="cred"></div>
+  </div>
+  <div class="row"><div class="t">3</div><div class="o"></div><div class="t">8</div><div class="o"></div><div class="t">2</div><div class="o"></div><div class="t">5</div></div>
+  <div class="pal"><div class="p">+</div><div class="p">−</div><div class="p">×</div><div class="p">÷</div></div>
+ </div>
+ <div class="ctl">
+  <h1>Montagne en image (maquette)</h1>
+  <p>Image d'art libre derrière la zone du résultat, à débloquer et choisir en option. Rien n'est dans le jeu. Les images sont chargées depuis le site du musée (aucune copie ici).</p>
+  <label>Image</label><select id="src">
+   <option value="met1">Hokusai, Met JP2969 (domaine public)</option>
+   <option value="met2">Hokusai, Met JP14 (domaine public)</option>
+   <option value="wiki">Hokusai, Wikimedia 330 px (scan d'une édition des années 1930)</option>
+   <option value="none">Aucune (dessin actuel seul)</option></select>
+  <label>Thème</label><select id="th"><option value="">Nuit</option><option value="light">Jour</option><option value="paper">Papier</option><option value="chalk">Tableau noir</option></select>
+  <label>Opacité : <span id="opv"></span></label><input type="range" id="op" min="5" max="100" value="15">
+  <label>Fusion avec le fond</label><select id="bl"><option>normal</option><option>luminosity</option><option>multiply</option><option>screen</option><option>soft-light</option><option>overlay</option></select>
+  <label>Cadrage vertical (l'estampe montre aussi le reflet du Fuji dans le lac) : <span id="cyv"></span></label><input type="range" id="cy" min="0" max="100" value="35">
+  <div class="chk"><input type="checkbox" id="mask" checked><span>Fondu vers le haut (garde l'objectif lisible)</span></div>
+  <div class="chk"><input type="checkbox" id="gray"><span>Noir et blanc</span></div>
+  <div class="chk"><input type="checkbox" id="silo"><span>Garder la silhouette dessinée par-dessus</span></div>
+  <p>Réglage de départ proposé : opacité 15 % (source de l'image dans l'infobulle ⓘ, nom de la montagne atténué), fusion « luminosity » en Nuit, « multiply » en Jour et Papier. Poids : environ 15 ko par image en WebP, chargée seulement une fois débloquée.</p>
+  <p>Limite de cette maquette : écran dessiné à la main, pas le design validé (cible en cercles, pastille de niveau…) ; la prochaine version sera construite sur l'appli elle-même, une fois la v1.1.1 codée.</p>
+  <p><a href="index.html">← Maquettes</a></p>
+ </div>
+</div>
+<script>
+const SRC={
+ met1:{u:"https://images.metmuseum.org/CRDImages/as/web-large/DP141064.jpg",c:"Katsushika Hokusai, Reflet dans le lac à Misaka, province de Kai (vers 1830–1832) · The Metropolitan Museum of Art, JP2969, domaine public"},
+ met2:{u:"https://images.metmuseum.org/CRDImages/as/web-large/DP140993.jpg",c:"Katsushika Hokusai, Reflet dans le lac à Misaka, province de Kai (vers 1830–1832) · The Metropolitan Museum of Art, JP14, domaine public"},
+ wiki:{u:"https://upload.wikimedia.org/wikipedia/commons/thumb/4/4b/The_Fuji_reflects_in_Lake_Kawaguchi%2C_seen_from_the_Misaka_pass_in_the_Kai_province.jpg/330px-The_Fuji_reflects_in_Lake_Kawaguchi%2C_seen_from_the_Misaka_pass_in_the_Kai_province.jpg",c:"Katsushika Hokusai (vers 1830), édition des années 1930 · Wikimedia Commons, domaine public"},
+ none:{u:"",c:""}};
+const $=id=>document.getElementById(id);
+function maj(){
+ const s=SRC[$("src").value],img=$("img");
+ if(img.dataset.u!==s.u){img.dataset.u=s.u;img.src=s.u;}
+ img.style.display=s.u?"block":"none";
+ img.style.opacity=$("op").value/100;$("opv").textContent=$("op").value+" %";
+ img.style.mixBlendMode=$("bl").value;
+ img.style.objectPosition="50% "+$("cy").value+"%";$("cyv").textContent=$("cy").value+" %";
+ img.style.filter=$("gray").checked?"grayscale(1)":"none";
+ const m=$("mask").checked?"linear-gradient(to top, #000 40%, transparent 95%)":"none";img.style.webkitMaskImage=m;img.style.maskImage=m;
+ $("sil").style.display=(!s.u||$("silo").checked)?"block":"none";
+ $("cred").textContent=s.c?"ⓘ":"";$("cred").title=s.c;
+ document.documentElement.dataset.theme=$("th").value; if(!$("th").value) delete document.documentElement.dataset.theme;
+}
+["src","th","op","bl","cy","mask","gray","silo"].forEach(id=>$(id).addEventListener("input",maj));
+$("th").addEventListener("change",()=>{const t=$("th").value;$("bl").value=t===""||t==="chalk"?"luminosity":"multiply";maj()});
+$("bl").value="luminosity";maj();
+</script></body></html>

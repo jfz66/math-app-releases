@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>Écran d'un puzzle</title>
+<style>
+/* Couleurs et flèches reprises de l'appli (src/styles.css, src/ui/dom.ts) ; cible en cercles et pastille de niveau des maquettes validées */
+:root{--ground:#121821;--surface:#1b2430;--line:#2c3a4b;--text:#eef2f6;--muted:#93a3b5;--tile:#f3eee2;--tile-ink:#151c26;--op:#f2b544;--op-ink:#2a1d05;--paren:#4fc3b8;--win:#5bd18b;--font:ui-rounded,"SF Pro Rounded","Nunito",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--ground);color:var(--text);font:16px/1.45 var(--font)}
+main{max-width:1320px;margin:0 auto;padding:16px}
+h1{font-size:24px;margin:8px 0 4px}h2{font-size:20px;margin:30px 0 6px;padding-top:12px;border-top:1px solid var(--line)}
+p.i{color:var(--muted);max-width:1000px}p.i b{color:var(--text)}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0;align-items:center}.bar>span{color:var(--muted);width:76px}
+.bar button{font:inherit;font-weight:800;padding:7px 13px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--text);cursor:pointer}
+.bar button.on{border-color:var(--paren);box-shadow:0 0 0 2px rgba(79,195,184,.35)}
+.row{display:flex;flex-wrap:wrap;gap:18px;margin-top:12px}
+.v{width:300px;max-width:100%}.v>b{display:block;margin:0 0 6px}.v>small{display:block;color:var(--muted);margin-top:6px;font-size:13.5px;line-height:1.35}
+.ph{width:300px;max-width:100%;height:560px;border:1px solid var(--line);border-radius:22px;padding:12px 12px 10px;display:flex;flex-direction:column;background:var(--ground);overflow:hidden}
+.tbar{display:grid;grid-template-columns:40px 1fr 40px;align-items:center;height:40px;flex:none}
+.ib{width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--surface);display:grid;place-items:center;color:var(--text)}
+.chip{justify-self:center;width:52px;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--surface);position:relative}
+.arrow{display:block;width:22px;height:14px}.arrow svg{display:block;width:100%;height:100%}.arrow.left svg{transform:scaleX(-1)}
+.zone{flex:1;position:relative;min-height:0}
+/* Emplacements fixes : chaque élément a sa boîte ; seule la taille du texte change, centré dans sa boîte */
+.box{position:absolute;display:grid;place-items:center;overflow:hidden}
+.fit{font-weight:800;line-height:1;white-space:nowrap;font-variant-numeric:tabular-nums}
+.fit.q{color:var(--muted)}
+.ins{position:absolute;left:0;right:0;bottom:6px;color:var(--muted);font-size:13.5px;text-align:center;height:40px;padding:0 20px}
+.nums{display:flex;gap:6px;align-items:center;justify-content:center}
+.t{width:48px;height:58px;border-radius:13px;background:var(--tile);color:var(--tile-ink);display:grid;place-items:center;font-size:27px;font-weight:800}
+.sl{width:34px;height:48px;border-radius:11px;border:2px dashed var(--line)}
+.sl.f{border:1px solid var(--line);background:var(--surface);display:grid;place-items:center;color:var(--op);font-size:22px;font-weight:800}
+.pal{display:flex;gap:8px;justify-content:center;margin-top:16px}
+.p{width:50px;height:48px;border-radius:13px;border:1px solid var(--line);background:var(--surface);display:grid;place-items:center;font-size:24px;font-weight:800;color:var(--op);position:relative}
+.p.off{opacity:.25}
+.btns{display:grid;grid-template-columns:40px 1fr 1fr 40px;gap:8px;margin-top:16px}
+.btns>span{height:46px;border-radius:13px;border:1px solid var(--line);background:var(--surface);display:grid;place-items:center;font-weight:800;font-size:15px;position:relative;color:var(--text)}
+.btns.ic{grid-template-columns:repeat(6,1fr)}
+.btns>span.dis{opacity:.3}
+.badge{position:absolute;top:-7px;right:-7px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:var(--op);color:var(--op-ink);font-size:12px;font-weight:800;display:grid;place-items:center;line-height:1;border:2px solid var(--ground)}
+.disk{border-radius:50%;border:3px solid var(--line)}
+.rbox{border-radius:18px;border:2px solid var(--line);background:var(--surface)}
+.dim{color:var(--muted)}
+/* Opérateurs : points et cadres qui n'ajoutent aucune marge */
+.dots{position:absolute;bottom:4px;left:0;right:0;display:flex;gap:3px;justify-content:center}
+.dots i{width:6px;height:6px;border-radius:50%;background:var(--op)}.dots i.used{background:var(--line)}
+.p.f1{box-shadow:inset 0 0 0 2px var(--paren);border-color:var(--paren)}
+.p.f2{border-color:transparent;outline:2px dashed var(--paren);outline-offset:-2px}
+.p.f3{border-color:var(--paren);background:linear-gradient(135deg,var(--paren) 0 9px,var(--surface) 9px)}
+.p.f4{box-shadow:inset 0 -4px 0 var(--paren)}
+.p.ok{border-color:var(--line);box-shadow:none;outline:0;background:var(--surface)}
+.p.drag{transform:scale(1.08);box-shadow:inset 0 0 0 2px var(--op)}
+.mini{display:flex;gap:6px;justify-content:center}
+/* Effets */
+@keyframes merge{0%{transform:translateY(0)}60%{transform:translateY(-70px) scale(.9);opacity:.9}100%{transform:translateY(-70px) scale(.2);opacity:0}}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.25)}100%{transform:scale(1)}}
+@keyframes burst{0%{transform:translate(0,0) scale(1);opacity:1}100%{transform:translate(var(--x),var(--y)) scale(.3);opacity:0}}
+@keyframes enter{0%{transform:translateY(14px);opacity:0}100%{transform:none;opacity:1}}
+.spark{position:absolute;width:8px;height:8px;border-radius:50%;animation:burst .7s ease-out forwards}
+a{color:var(--op)}
+</style></head><body><main>
+<h1>Écran d'un puzzle avant résolution (2ᵉ essai)</h1>
+<p class="i">5 décembre 2026, soir. Chaque élément a maintenant <b>une boîte de taille fixe</b> : la cible, la flèche et le résultat ne bougent plus, ni horizontalement ni verticalement ; seule la taille du texte change, toujours centré dans sa boîte. (Le décalage horizontal de la version précédente venait du résultat placé à la suite de la flèche : sa largeur poussait l'ensemble.) Choisissez une cible et un résultat.</p>
+<div class="bar" id="tg"><span>Cible</span></div>
+<div class="bar" id="rs"><span>Résultat</span></div>
+
+<h2>1. Empilé (V2) : avec et sans flèche</h2>
+<div class="row" id="lay2"></div>
+<h2>2. Autour de V3 (disques) et V4 (boîte)</h2>
+<div class="row" id="lay34"></div>
+
+<h2>3. Opérateur obligatoire : cadres sans marge</h2>
+<p class="i">Points orange pleins = utilisations encore permises (validé). Pour l'obligation, quatre cadres qui <b>n'ajoutent aucune largeur</b> : le bord change de couleur et s'épaissit vers l'intérieur. Exemple : + au plus 2 fois (dont au moins une obligatoire : combinaison), × obligatoire une seule fois, √ obligatoire sans limite. Une fois l'obligation remplie, le cadre disparaît ; les points restent. Le dernier bouton de chaque ligne montre le symbole « en cours d'utilisation » (légèrement agrandi) : rien ne déborde.</p>
+<div id="frames"></div>
+
+<h2>4. Icônes à la place des mots</h2>
+<p class="i">Plus rien à traduire ni à tester en longueur, et de la place pour le retour arrière (↶) et le rétablissement (↷, grisé tant qu'on n'a rien annulé), comme Ctrl+Z / Ctrl+Y. L'ampoule (indice) devient un œil (solution) après le premier indice ; grisée quand toutes les solutions sont trouvées ou le puzzle résolu.</p>
+<div class="row" id="icons"></div>
+
+<h2>5. Effets</h2>
+<p class="i">Propositions, à doser : à la résolution, le résultat monte vers la cible et s'y fond, la cible grossit un instant et lance quelques étincelles (moins d'une seconde, sans bloquer la suite) ; à l'arrivée d'un nouveau puzzle, les chiffres apparaissent l'un après l'autre (décalage de 60 ms). Option pour réduire les animations (et respect du réglage « réduire les animations » du téléphone).</p>
+<div class="row"><div class="v"><b>Démonstration</b><div class="ph" id="fx"></div><div class="bar"><button type="button" id="b-res">Résoudre</button><button type="button" id="b-new">Nouveau puzzle</button></div></div></div>
+<p class="i"><a href="index.html">← Maquettes</a></p>
+</main>
+<script>
+const ARROW='<svg viewBox="0 0 20 12" aria-hidden="true"><path d="M1 6h16M12 1.5 17.5 6 12 10.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const arr=(left,st="")=>`<span class="arrow ${left?"left":""}" style="${st}">${ARROW}</span>`;
+const SND='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"/><path d="M15.5 9.2a4 4 0 0 1 0 5.6M18 6.8a7.5 7.5 0 0 1 0 10.4"/></svg>';
+const DIAG=(n,t,w=52)=>`<span style="position:relative;display:block;width:${w}px;height:40px"><b style="position:absolute;left:8px;top:3px;font-size:15px">${n}</b><i style="position:absolute;left:${w/2-16}px;top:19px;width:32px;height:2px;background:var(--muted);transform:rotate(-34deg);border-radius:1px"></i><b style="position:absolute;right:7px;bottom:3px;font-size:13px;color:var(--muted)">${t}</b></span>`;
+/* Texte ajusté à une boîte : largeur ≈ 0,62 em par chiffre (chiffres à chasse fixe), 0,3 em pour l'espace fine */
+const em=(s)=>[...s].reduce((n,c)=>n+(c===" "?.3:c==="/"?.45:.62),0);
+const fitSize=(s,w,h)=>Math.min(h,Math.floor(w/em(s)));
+const bull=(s,d)=>{const fs=Math.min(44,Math.floor(58/em(d)));return `<svg width="${s}" height="${s}" viewBox="0 0 100 100" style="display:block"><circle cx="50" cy="50" r="48" fill="#4fc3b8"/><circle cx="50" cy="50" r="39" fill="#f3eee2"/><circle cx="50" cy="50" r="33" fill="#f2b544"/><text x="50" y="51" text-anchor="middle" dominant-baseline="central" font-family="inherit" font-weight="800" font-size="${fs}" fill="#2a1d05" style="font-variant-numeric:tabular-nums">${d}</text></svg>`};
+const topBar=`<div class="tbar"><span class="ib">${arr(true)}</span><span class="chip">${DIAG(15,40)}</span><span class="ib">${SND}</span></div>`;
+const pal0='<div class="pal"><span class="p">+</span><span class="p">−</span><span class="p">×</span><span class="p">÷</span></div>';
+const btns0=`<div class="btns"><span>${arr(true)}</span><span>Effacer</span><span>Indice<i class="badge">2</i></span><span>${arr(false)}</span></div>`;
+const board=(pal,b)=>`<div class="nums"><span class="t">3</span><span class="sl"></span><span class="t">2</span><span class="sl"></span><span class="t">4</span></div>${pal||pal0}${b||btns0}`;
+const scr=(zone,pal,b,ins=true)=>`<div class="ph">${topBar}<div class="zone">${zone}${ins?'<div class="ins">Placez les opérateurs entre les chiffres : faites glisser ou touchez.</div>':''}</div>${board(pal,b)}</div>`;
+const V=(t,s,html)=>`<div class="v"><b>${t}</b>${html}<small>${s}</small></div>`;
+/* Une boîte absolue centrée horizontalement (cx en px depuis le centre), top en px */
+const B=(cx,top,w,h,inner,cls="")=>`<div class="box ${cls}" style="left:calc(50% + ${cx-w/2}px);top:${top}px;width:${w}px;height:${h}px">${inner}</div>`;
+const R=(v,w,h)=>`<span class="fit ${v==="?"?"q":""}" style="font-size:${fitSize(v,w,h)}px">${v}</span>`;
+const TG=["10","500","8849","15000","4","−40"],RS=["?","7","24","128","59 049","−12","7/3"];
+let tg="10",rs="?";
+function draw(){
+ const L2=[
+  V("V2a : empilé avec flèche","Cible (84 px), flèche vers le bas, résultat dans une bande de 230 × 64 px : trois boîtes fixes.",
+   scr(B(0,22,84,84,bull(84,tg))+B(0,112,30,30,arr(false,"width:30px;height:20px;transform:rotate(90deg);color:var(--muted)"))+B(0,146,230,64,R(rs,220,62)))),
+  V("V2b : empilé sans flèche","La cible et le résultat se suivent ; la lecture de haut en bas suffit. Plus compact : la zone gagne 30 px.",
+   scr(B(0,30,84,84,bull(84,tg))+B(0,124,230,64,R(rs,220,62)))),
+  V("V2c : sans flèche, résultat souligné","Un trait sous le résultat, de largeur fixe, rappelle une ligne de calcul (« = » posé) sans écrire « = ».",
+   scr(B(0,24,84,84,bull(84,tg))+B(0,120,230,64,R(rs,220,62))+`<div class="box" style="left:calc(50% - 75px);top:188px;width:150px;height:3px;background:var(--line);border-radius:2px"></div>`)),
+  V("V2d : sans flèche, résultat en boîte","Résultat dans une boîte fixe sous la cible, comme l'écran d'une calculatrice.",
+   scr(B(0,22,84,84,bull(84,tg))+B(0,118,210,72,R(rs,190,58),"rbox")))
+ ];
+ const L34=[
+  V("V3a : disques avec flèche","Cible et disque de résultat de 96 px, flèche dans une boîte fixe entre les deux.",
+   scr(B(-78,70,96,96,bull(96,tg))+B(0,103,40,30,arr(false,"width:34px;height:22px;color:var(--muted)"))+B(78,70,96,96,R(rs,76,46),"disk"))),
+  V("V3b : disques sans flèche","Deux disques côte à côte, plus gros (104 px) puisque la flèche libère de la place.",
+   scr(B(-60,66,104,104,bull(104,tg))+B(60,66,104,104,R(rs,82,50),"disk"))),
+  V("V4a : boîte avec flèche","Cible 84 px, flèche, boîte de résultat 120 × 84 px.",
+   scr(B(-84,70,84,84,bull(84,tg))+B(-17,97,34,30,arr(false,"width:30px;height:20px;color:var(--muted)"))+B(64,70,120,84,R(rs,108,56),"rbox"))),
+  V("V4b : boîte sans flèche, plus large","La boîte du résultat passe à 150 × 84 px : les longs résultats restent plus gros.",
+   scr(B(-84,70,84,84,bull(84,tg))+B(48,70,150,84,R(rs,136,58),"rbox")))
+ ];
+ document.getElementById("lay2").innerHTML=L2.join("");
+ document.getElementById("lay34").innerHTML=L34.join("");
+ document.querySelectorAll("#tg button").forEach(b=>b.classList.toggle("on",b.textContent===tg));
+ document.querySelectorAll("#rs button").forEach(b=>b.classList.toggle("on",b.textContent===rs));
+}
+document.getElementById("tg").insertAdjacentHTML("beforeend",TG.map(v=>`<button type="button">${v}</button>`).join(""));
+document.getElementById("rs").insertAdjacentHTML("beforeend",RS.map(v=>`<button type="button">${v}</button>`).join(""));
+document.getElementById("tg").addEventListener("click",e=>{if(e.target.tagName==="BUTTON"){tg=e.target.textContent;draw()}});
+document.getElementById("rs").addEventListener("click",e=>{if(e.target.tagName==="BUTTON"){rs=e.target.textContent;draw()}});
+draw();
+/* Cadres */
+const dots=(...k)=>`<span class="dots">${k.map(x=>`<i class="${x}"></i>`).join("")}</span>`;
+const P=(s,cls,d)=>`<span class="p ${cls}">${s}${d||""}</span>`;
+const FR=[["f1","Bord turquoise épaissi vers l'intérieur"],["f2","Pointillé turquoise à l'intérieur du bord"],["f3","Coin turquoise"],["f4","Barre turquoise en bas"]];
+document.getElementById("frames").innerHTML=FR.map(([f,t])=>`<div class="row" style="align-items:center"><div style="width:250px;color:var(--muted)"><b style="color:var(--text)">${t}</b></div>
+ <div class="v" style="width:auto"><small>Au départ</small><div class="mini">${P("+",f,dots("",""))}${P("×",f,dots(""))}${P("√",f)}${P("÷","")}</div></div>
+ <div class="v" style="width:auto"><small>Après un + et un ×</small><div class="mini">${P("+","ok",dots("used",""))}${P("×","ok off",dots("used"))}${P("√",f)}${P("÷","")}</div></div>
+ <div class="v" style="width:auto"><small>Après deux +, un × et un √</small><div class="mini">${P("+","ok off",dots("used","used"))}${P("×","ok off",dots("used"))}${P("√","ok")}${P("÷","")}</div></div>
+ <div class="v" style="width:auto"><small>√ en cours d'utilisation</small><div class="mini">${P("√",f+" drag")}</div></div></div>`).join("");
+/* Icônes */
+const ic=(p)=>`<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
+const UNDO=ic('<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>'),REDO=ic('<path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/>');
+const CLEAR=ic('<path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/>'),CLEAR2=ic('<path d="M20 20H9L4 15l10-10 7 7-6 6"/><path d="M9 10l6 6"/>');
+const BULB=ic('<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"/>'),EYE=ic('<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>');
+const row=(a)=>`<div class="btns ic">${a}</div>`;
+const zoneI=B(0,22,84,84,bull(84,"10"))+B(0,124,230,64,R("?",220,62));
+document.getElementById("icons").innerHTML=[
+ V("A : six boutons (corbeille)","← | ↶ | ↷ (grisé) | corbeille (tout effacer) | ampoule avec le nombre d'indices | →.",scr(zoneI,null,row(`<span>${arr(true)}</span><span>${UNDO}</span><span class="dis">${REDO}</span><span>${CLEAR}</span><span>${BULB}<i class="badge">2</i></span><span>${arr(false)}</span>`),false)),
+ V("B : gomme au lieu de la corbeille","Une gomme évoque mieux « effacer les opérateurs » qu'une corbeille (qui fait penser à supprimer le puzzle).",scr(zoneI,null,row(`<span>${arr(true)}</span><span>${UNDO}</span><span class="dis">${REDO}</span><span>${CLEAR2}</span><span>${BULB}<i class="badge">2</i></span><span>${arr(false)}</span>`),false)),
+ V("C : après un indice, puis un retour arrière","L'ampoule devient un œil (voir une solution) ; ↷ s'active après un retour arrière.",scr(zoneI,null,row(`<span>${arr(true)}</span><span>${UNDO}</span><span>${REDO}</span><span>${CLEAR2}</span><span>${EYE}<i class="badge">1</i></span><span>${arr(false)}</span>`),false)),
+ V("D : toutes les solutions trouvées","Œil grisé, sans pastille ; ↶ et ↷ restent utilisables.",scr(zoneI,null,row(`<span>${arr(true)}</span><span>${UNDO}</span><span class="dis">${REDO}</span><span>${CLEAR2}</span><span class="dis">${EYE}</span><span>${arr(false)}</span>`),false))
+].join("");
+/* Effets */
+const fx=document.getElementById("fx");
+function fxDraw(res){fx.innerHTML=`${topBar}<div class="zone">${B(0,22,84,84,`<span id="fx-t">${bull(84,"10")}</span>`)}${B(0,124,230,64,`<span id="fx-r">${R(res,220,62)}</span>`)}</div>${board(null,btns0)}`;}
+fxDraw("?");
+document.getElementById("b-res").onclick=()=>{fxDraw("10");const r=document.getElementById("fx-r"),t=document.getElementById("fx-t");r.firstElementChild.style.color="var(--win)";
+ r.style.display="inline-block";r.style.animation="merge .55s ease-in forwards";
+ setTimeout(()=>{t.style.display="inline-block";t.style.animation="pop .35s ease-out";const box=t.parentElement;
+  for(let k=0;k<12;k++){const s=document.createElement("i");s.className="spark";const a=k/12*2*Math.PI;s.style.cssText=`left:38px;top:38px;background:${k%2?"var(--op)":"var(--paren)"};--x:${Math.cos(a)*70}px;--y:${Math.sin(a)*70}px`;box.style.overflow="visible";box.appendChild(s);}
+  setTimeout(()=>{fxDraw("10");document.querySelector("#fx-r .fit").style.color="var(--win)"},800)},520)};
+document.getElementById("b-new").onclick=()=>{fxDraw("?");fx.querySelectorAll(".nums>*, .zone .box").forEach((el,k)=>{el.style.animation=`enter .3s ease-out ${k*60}ms both`})};
+</script></body></html>

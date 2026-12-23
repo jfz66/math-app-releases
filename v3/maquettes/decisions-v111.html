@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>Choix pour la v1.1.1</title>
+<style>
+:root{--ground:#121821;--surface:#1b2430;--line:#2c3a4b;--text:#eef2f6;--muted:#93a3b5;--tile:#f3eee2;--tile-ink:#151c26;--op:#f2b544;--op-ink:#2a1d05;--paren:#4fc3b8;--win:#5bd18b;--warn:#f2a33a;--font:ui-rounded,"SF Pro Rounded","Nunito",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--ground);color:var(--text);font:16px/1.45 var(--font)}
+main{max-width:1180px;margin:0 auto;padding:16px}
+h1{font-size:24px;margin:8px 0 4px}h2{font-size:20px;margin:34px 0 6px;padding-top:12px;border-top:1px solid var(--line)}
+p.i,li{color:var(--muted)}p.i b,li b{color:var(--text)}
+.row{display:flex;flex-wrap:wrap;gap:18px;margin-top:12px}
+.v{width:300px;max-width:100%}.v>b{display:block;margin:0 0 6px}.v>small{display:block;color:var(--muted);margin-top:6px;font-size:13.5px;line-height:1.35}
+.ph{width:300px;max-width:100%;height:560px;border:1px solid var(--line);border-radius:22px;padding:12px 12px 10px;display:flex;flex-direction:column;background:var(--ground);position:relative;overflow:hidden}
+.ph.s{height:auto}
+.tbar{display:grid;grid-template-columns:40px 1fr 40px;align-items:center;height:40px}
+.ib{width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--surface);display:grid;place-items:center;font-weight:800}
+.chip{justify-self:center;width:56px;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--surface);position:relative;font-weight:800}
+.chip b{position:absolute;left:8px;top:2px;font-size:14px}.chip i{position:absolute;left:8px;right:8px;top:19px;border-top:1.5px solid var(--muted);transform:rotate(-28deg)}.chip em{position:absolute;right:7px;bottom:2px;font-size:14px;font-style:normal}
+.zone{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;position:relative}
+.trow{display:flex;align-items:center;gap:12px}
+.bull{width:78px;height:78px;border-radius:50%;background:var(--paren);display:grid;place-items:center}
+.bull span{width:64px;height:64px;border-radius:50%;background:var(--tile);display:grid;place-items:center}
+.bull span span{width:46px;height:46px;background:var(--op);color:var(--op-ink);font-size:24px;font-weight:800}
+.arr{color:var(--muted);font-size:22px}
+.res{font-size:58px;font-weight:800;min-width:90px;text-align:center;line-height:1}
+.res.q{color:var(--muted)}.res.w{color:var(--win)}
+.ins{color:var(--muted);font-size:13.5px;text-align:center;min-height:36px;max-width:240px}
+.nums{display:flex;gap:6px;align-items:center;justify-content:center}
+.t{width:48px;height:58px;border-radius:13px;background:var(--tile);color:var(--tile-ink);display:grid;place-items:center;font-size:27px;font-weight:800;position:relative}
+.t.wide{width:72px}
+.sl{width:34px;height:48px;border-radius:11px;border:2px dashed var(--line);display:grid;place-items:center;color:var(--op);font-size:22px;font-weight:800}
+.sl.f{border:1px solid var(--line);background:var(--surface);border-style:solid}
+.pal{display:flex;gap:8px;justify-content:center;margin-top:16px}
+.p{width:50px;height:48px;border-radius:13px;border:1px solid var(--line);background:var(--surface);display:grid;place-items:center;font-size:24px;font-weight:800;color:var(--op);position:relative}
+.p.off{opacity:.25}
+.btns{display:grid;grid-template-columns:40px 1fr 1fr 40px;gap:8px;margin-top:16px}
+.btns span{height:46px;border-radius:13px;border:1px solid var(--line);background:var(--surface);display:grid;place-items:center;font-weight:800;font-size:15px;position:relative}
+.dim{opacity:.35}
+.badge{position:absolute;top:-7px;right:-7px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:var(--op);color:var(--op-ink);font-size:12px;font-weight:800;display:grid;place-items:center;line-height:1;border:2px solid var(--ground)}
+.badge.m{background:var(--paren);color:#062421}
+.ring{outline:2px dashed var(--warn);outline-offset:2px}
+.dots{position:absolute;bottom:3px;left:0;right:0;display:flex;gap:3px;justify-content:center}.dots i{width:5px;height:5px;border-radius:50%;background:var(--op)}.dots i.e{background:transparent;border:1px solid var(--op)}
+.big{width:96px;height:96px;border-radius:50%;background:var(--win);color:#06251a;display:grid;place-items:center;font-size:48px;font-weight:800;box-shadow:0 0 0 8px rgba(91,209,139,.18)}
+.next{display:flex;align-items:center;justify-content:center;gap:10px;height:52px;border-radius:16px;background:var(--win);color:#06251a;font-weight:800;font-size:18px;width:220px}
+.glueA{position:relative}.glueA:after{content:"";position:absolute;bottom:6px;left:50%;width:18px;margin-left:-9px;border-bottom:3px solid rgba(21,28,38,.35);border-radius:2px}
+.tie{font-size:22px;color:var(--op);margin:0 -2px}
+table{border-collapse:collapse;width:100%;margin-top:12px;font-size:14.5px}td,th{border:1px solid var(--line);padding:8px;vertical-align:top;text-align:left}th{background:var(--surface)}td:first-child{width:28%}
+.ex{font-family:ui-monospace,Menlo,monospace;color:var(--text)}
+.opt{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--surface);margin-top:8px}
+.sw{width:46px;height:26px;border-radius:13px;background:var(--win);position:relative;flex:none}.sw:after{content:"";position:absolute;right:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff}
+.toast{margin-top:10px;padding:12px;border-radius:14px;border:1px solid var(--paren);background:rgba(79,195,184,.12);font-size:14px}
+a{color:var(--op)}
+</style></head><body><main>
+<h1>Choix à faire avant la v1.1.1</h1>
+<p class="i">Maquette du 5 décembre 2026. Les écrans reprennent le design validé (← | pastille de niveau | son, cible en cercles, cible → résultat à l'horizontale, boutons ← Effacer Indice →). Ils sont dessinés à la main : la v1.1.1 rendra ces maquettes inutiles, les suivantes seront faites sur l'appli elle-même. Rien n'est dans le jeu.</p>
+
+<h2>1. Passer au puzzle suivant après une victoire</h2>
+<p class="i">Dans 4 = 10, une grande flèche apparaît au milieu. Les flèches ← → du bas restent dans tous les cas (on peut toujours changer de puzzle sans gagner).</p>
+<div class="row" id="next"></div>
+
+<h2>2. Opérateurs utilisables un nombre limité de fois</h2>
+<p class="i">Déjà fait : opérateurs interdits (absents de la palette) et symboles imposés (cerclés en pointillé). À ajouter : <b>au plus</b> n fois (ex. une seule addition, deux au plus) et <b>au moins</b> n fois (ex. √ obligatoire, × deux fois). La pastille se place au coin du bouton, comme le nombre d'indices. Exemple : + au plus 2 fois, × au moins 1 fois, √ obligatoire.</p>
+<div class="row" id="lim"></div>
+<p class="i">Dans tous les cas : une phrase en haut de la zone du résultat (comme les contraintes actuelles), une vidéo explicative et quelques puzzles guidés la première fois.</p>
+
+<h2>3. Collage : A ou B</h2>
+<p class="i">Ma compréhension des deux variantes (à corriger si ce n'était pas cela) : A = le nombre collé s'affiche d'un bloc (« 32 »), un trait discret indique qu'on peut l'ouvrir, un appui fait apparaître le ‿ (c'est le comportement actuel) ; B = le ‿ reste toujours visible entre les chiffres.</p>
+<div class="row" id="glue"></div>
+
+<h2>4. Parenthèses et nombres collés</h2>
+<table><tr><th>Cas</th><th>Aujourd'hui</th><th>Proposition</th></tr>
+<tr><td>Parenthèses autour de deux chiffres, puis on les colle : <span class="ex">(3 2) → (32)</span></td><td>Les parenthèses restent autour d'un seul nombre.</td><td><b>Les retirer automatiquement</b> (elles ne servent plus) ; la paire revient dans la palette. Même règle en Maître 2 et Maître 3.</td></tr>
+<tr><td>Même cas avec √ ou ! posé sur le groupe : <span class="ex">√(1 6) → √(16)</span></td><td>Le symbole reste sur le groupe.</td><td><b>Le symbole passe sur le nombre collé</b> (√16 = 4), puis les parenthèses sont retirées. Si le symbole devient impossible (√32), il est retiré et une alerte l'explique.</td></tr>
+<tr><td>Parenthèse qui couperait un nombre collé : <span class="ex">3‿(2 + 4)</span></td><td>Déjà interdit ; coller retire la parenthèse qui coupait.</td><td>Garder.</td></tr>
+<tr><td>√ ou ! posé sur un chiffre, puis on colle ce chiffre à son voisin : <span class="ex">1 √6 → √16 ?</span></td><td>À vérifier dans le code.</td><td><b>Le symbole passe sur le nombre entier</b> s'il reste valable, sinon il est retiré avec une alerte (jamais √ sur un seul des deux chiffres).</td></tr>
+<tr><td>Échange de deux nombres de longueurs différentes : <span class="ex">(7 − 26) → (26 − 7)</span></td><td>Les parenthèses sont attachées à des positions entre chiffres.</td><td>Après chaque échange, appliquer les mêmes règles (une parenthèse ne coupe jamais un nombre, jamais de parenthèses autour d'un seul nombre) ; à couvrir par un test automatique sur toutes les grilles.</td></tr>
+<tr><td>Maître 3 : paire intérieure autour d'un seul nombre collé : <span class="ex">[(12) + 3] × 4</span></td><td>Possible.</td><td>Retirer la paire intérieure ; les crochets redeviennent des parenthèses.</td></tr>
+<tr><td>On « décolle » un nombre qui avait perdu ses parenthèses</td><td>—</td><td>Les parenthèses ne reviennent pas (le joueur les replace s'il le veut).</td></tr>
+<tr><td>Solutions comptées</td><td>(16) et 16 donnent déjà la même clé canonique.</td><td>Rien à changer ; les démos et SolutionScript doivent suivre les nouvelles règles.</td></tr>
+</table>
+
+<h2>5. Option d'accompagnement</h2>
+<p class="i">Désactivée par défaut, réactivable à tout moment. Elle garde les consignes au milieu au-delà du 3ᵉ puzzle et, si le joueur reste bloqué longtemps (durée à fixer, ex. 3 minutes sans poser de solution), propose une aide. Elle ne change rien aux succès ni aux déblocages. Noms possibles : <b>Coup de pouce</b>, <b>Accompagnement</b>, <b>Mode guidé</b>, <b>Aide automatique</b>.</p>
+<div class="row"><div class="v"><b>Dans les Options</b><div class="ph s">
+ <div class="opt"><div><b>Coup de pouce</b><br><small style="color:var(--muted)">Consignes et aide si vous êtes bloqué. Ne change rien aux succès.</small></div><span class="sw"></span></div></div></div>
+<div class="v"><b>Sur l'écran de jeu, après 3 minutes</b><div class="ph s"><div class="toast">Besoin d'un coup de pouce ? <a href="#">Voir les astuces sur les parenthèses</a> · <a href="#">Prendre un indice</a></div></div></div></div>
+
+<h2>6. Source des images</h2>
+<p class="i">Une image du domaine public ou sous CC0 n'impose aucune mention. Une licence CC BY impose de citer l'auteur « de façon raisonnable selon le support » : une page de crédits suffit en général. Proposition : <b>rien sur l'écran de jeu</b> ; une section <b>Crédits</b> dans la page des succès et éléments débloqués (image, œuvre, musée, licence), et un lien depuis À propos.</p>
+
+<h2>7. Autres points « à décider » qui touchent la v1.1.1</h2>
+<table><tr><th>Point</th><th>Proposition</th></tr>
+<tr><td>Progression indexée par contenu (et non par position)</td><td><b>Oui, dans la v1.1.1</b> : la régénération des niveaux Expert (point « à coder ») déplacerait sinon les grilles déjà résolues.</td></tr>
+<tr><td>Drapeaux ou codes de langue</td><td>Codes à 2 lettres partout, drapeaux retirés (votre décision) ; à passer en « décidé ».</td></tr>
+<tr><td>« Comment jouer » hors des Options (bouton du menu)</td><td>Oui (variantes C et D déjà montrées), icône ? au même style que la roue dentée.</td></tr>
+<tr><td>Progression : sortir des Options</td><td>Entrée « Statistiques et succès » dans le menu ; la section Crédits (point 6) y trouve sa place.</td></tr>
+<tr><td>Thèmes : que change-t-on ?</td><td>Plus tard (votre décision) : la v1.1.1 garde les thèmes actuels.</td></tr>
+<tr><td>Place des futures options (sons, musique)</td><td>Plus tard, avec les sons à débloquer.</td></tr>
+<tr><td>Langues</td><td>On garde les 15 ; les nouveaux textes de la v1.1.1 en français et en anglais, les autres langues traduites plus tard (repli anglais en attendant).</td></tr>
+<tr><td>Niveau d'initiation, version minimale, série thématique</td><td>Version suivante (v1.2), une fois l'écran de jeu stabilisé.</td></tr>
+<tr><td>Critère des étoiles et de la difficulté</td><td>Hors v1.1.1 (à revoir avec l'équilibrage des niveaux).</td></tr>
+</table>
+<p class="i"><a href="index.html">← Maquettes</a> · <a href="../a-faire.html">À faire / à décider</a></p>
+</main>
+<script>
+const chip=(n,t)=>`<span class="chip"><b>${n}</b><i></i><em>${t}</em></span>`;
+const topBar=`<div class="tbar"><span class="ib">←</span>${chip(15,40)}<span class="ib">🔊</span></div>`;
+const bull=`<span class="bull"><span><span>10</span></span></span>`;
+const board=(won,pal,btns)=>`<div class="nums"><span class="t">3</span>${won?'<span class="sl f">×</span>':'<span class="sl"></span>'}<span class="t">2</span>${won?'<span class="sl f">+</span>':'<span class="sl"></span>'}<span class="t">4</span></div>${pal??'<div class="pal"><span class="p">+</span><span class="p">−</span><span class="p">×</span><span class="p">÷</span></div>'}${btns??'<div class="btns"><span>←</span><span>Effacer</span><span class="dim">Indice<i class="badge">2</i></span><span>→</span></div>'}`;
+const scr=(zone,b)=>`<div class="ph">${topBar}<div class="zone">${zone}</div>${b}</div>`;
+const V=(t,s,html)=>`<div class="v"><b>${t}</b>${html}<small>${s}</small></div>`;
+const wonRow=`<div class="trow">${bull}<span class="arr">→</span><span class="res w">10</span></div>`;
+document.getElementById("next").innerHTML=[
+ V("Actuel : flèche → du bas","Discret : après la victoire, rien ne change au milieu ; il faut repérer la flèche en bas à droite.",scr(wonRow+'<div class="ins" style="color:var(--win)">Bravo !</div>',board(true))),
+ V("A : grande flèche au centre (comme 4 = 10)","La consigne laisse place à un gros bouton rond vert sous le résultat ; un appui passe au puzzle suivant. Les annonces (fiche débloquée…) s'affichent au-dessus.",scr(wonRow+'<span class="big">→</span>',board(true))),
+ V("B : bouton « Puzzle suivant »","Plus explicite (texte), traduit dans les 15 langues ; prend la place de la consigne.",scr(wonRow+'<span class="next">Puzzle suivant →</span>',board(true))),
+ V("C : la flèche → s'anime et devient le bouton","Plus discret que A : la flèche entre la cible et le résultat grossit et clignote doucement ; moins évident pour un débutant.",scr(`<div class="trow">${bull}<span class="big" style="width:56px;height:56px;font-size:28px">→</span><span class="res w">10</span></div><div class="ins" style="color:var(--win)">Bravo ! Touchez la flèche.</div>`,board(true)))
+].join("");
+const palL=(k)=>{const B={a:['<i class="badge">≤2</i>','<i class="badge m">≥1</i>','<i class="badge m">≥1</i>'],b:['<i class="badge">2</i>','<i class="badge m">1</i>','<i class="badge m">1</i>'],c:['<span class="dots"><i></i><i></i></span>','<span class="dots"><i class="e"></i></span>','<span class="dots"><i class="e"></i></span>']}[k];
+ const ring=k!=="a"?' ring':'';
+ return `<div class="pal"><span class="p">+${B[0]}</span><span class="p off">−</span><span class="p${ring}">×${B[1]}</span><span class="p">÷</span><span class="p${ring}">√${B[2]}</span></div>`};
+const cons=(t)=>`<div class="ins" style="color:var(--warn);font-weight:700">${t}</div>`;
+document.getElementById("lim").innerHTML=[
+ V("A : signes ≤ et ≥ dans la pastille","Le plus explicite : ≤2 = au plus 2 fois, ≥1 = au moins une fois (turquoise). Lisible sans légende, mais symboles mathématiques à expliquer aux plus jeunes.",scr(`<div class="trow">${bull}<span class="arr">→</span><span class="res q">?</span></div>`+cons("+ au plus 2 fois · × et √ au moins une fois"),board(false,palL("a")))),
+ V("B : compteur qui descend + pointillé","Orange = utilisations restantes (2, puis 1, puis 0 et le bouton grisé) ; turquoise + pointillé = encore à poser. Le pointillé existe déjà pour les symboles imposés.",scr(`<div class="trow">${bull}<span class="arr">→</span><span class="res q">?</span></div>`+cons("+ : 2 au plus · × et √ obligatoires"),board(false,palL("b")))),
+ V("C : points sous le symbole","Un point plein par utilisation permise, un point creux par utilisation obligatoire restante : très visuel, sans chiffre ; moins lisible au-delà de 3.",scr(`<div class="trow">${bull}<span class="arr">→</span><span class="res q">?</span></div>`+cons("+ : 2 au plus · × et √ obligatoires"),board(false,palL("c"))))
+].join("");
+const g=(a)=>scr(`<div class="trow">${bull}<span class="arr">→</span><span class="res q">?</span></div><div class="ins"></div>`,`<div class="nums">${a}<span class="sl"></span><span class="t">4</span><span class="sl"></span><span class="t">5</span></div><div class="pal"><span class="p">+</span><span class="p">−</span><span class="p">×</span><span class="p">÷</span><span class="p">‿</span></div><div class="btns"><span>←</span><span>Effacer</span><span class="dim">Indice</span><span>→</span></div>`);
+document.getElementById("glue").innerHTML=[
+ V("A : bloc « 32 » (actuel)","Se lit comme un vrai nombre ; un trait sous le bloc signale qu'un appui l'ouvre (3‿2) pour le décoller. Ce qui est collé ne se voit qu'à l'appui.",g('<span class="t wide glueA">32</span>')),
+ V("A ouvert (après un appui)","Le ‿ apparaît ; un nouvel appui sur ‿ décolle, un appui ailleurs referme.",g('<span class="t">3</span><span class="tie">‿</span><span class="t">2</span>')),
+ V("B : ‿ toujours visible","On voit toujours comment le nombre a été formé, mais « 3‿2 » se lit moins bien comme trente-deux, et prend plus de place (gênant à 5 chiffres sur 320 px).",g('<span class="t" style="width:42px">3</span><span class="tie">‿</span><span class="t" style="width:42px">2</span>'))
+].join("");
+</script></body></html>
