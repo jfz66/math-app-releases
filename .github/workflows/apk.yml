@@ -1,0 +1,94 @@
+# APK de MathApp construit dans le dépôt public math-app-releases (16 décembre) : minutes Actions gratuites pour un dépôt
+# public, le code source reste privé. Ce fichier n'est pas utilisé dans math-app : « bash scripts/local.sh --apk » le
+# copie, avec le jeu déjà construit (dist/) et la configuration Capacitor, sur la branche apk-src de math-app-releases ;
+# chaque envoi sur cette branche lance ce workflow, qui publie math-app.apk dans les Releases (tag v1.0.<n>, Obtainium).
+# Secrets à créer une fois dans math-app-releases (Settings → Secrets and variables → Actions) :
+#   ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD (les mêmes valeurs que dans math-app).
+name: APK
+
+on:
+  push:
+    branches: [apk-src]
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    env:
+      KS_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+      KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+      KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+      KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Vérifier les secrets
+        run: |
+          for v in KS_BASE64 KS_PASS KEY_ALIAS KEY_PASS; do
+            if [ -z "${!v}" ]; then echo "::error::Secret manquant dans math-app-releases (voir l'en-tête de ce fichier) : $v"; exit 1; fi
+          done
+          N="$(cat BUILD)"
+          echo "N=$N" >> "$GITHUB_ENV"
+          echo "Version 1.0.$N"
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Projet Android (jeu déjà construit dans dist/)
+        run: |
+          npm ci --ignore-scripts
+          npx cap add android
+          npx cap sync android
+          # Portrait (1er janvier : « <activity » est suivi d'un retour à la ligne, l'ancien motif cherchait une espace et ne trouvait rien).
+          sed -i 's/<activity\s*$/<activity android:screenOrientation="portrait"/' android/app/src/main/AndroidManifest.xml
+          grep -q 'android:screenOrientation="portrait"' android/app/src/main/AndroidManifest.xml
+          # Barres du système à la couleur du jeu (1er janvier : grises sur un Android d'avant la version 15 ; ensuite, le jeu va jusqu'au bord de l'écran).
+          sed -i 's|<style name="AppTheme.NoActionBar" .*>|&\n        <item name="android:windowBackground">#121821</item>\n        <item name="android:statusBarColor">#121821</item>\n        <item name="android:navigationBarColor">#121821</item>|' android/app/src/main/res/values/styles.xml
+          grep -q 'android:navigationBarColor' android/app/src/main/res/values/styles.xml
+          sed -i "s/versionCode [0-9]*/versionCode $N/" android/app/build.gradle
+          sed -i "s/versionName \"[^\"]*\"/versionName \"1.0.$N\"/" android/app/build.gradle
+          grep -E "versionCode|versionName" android/app/build.gradle
+          chmod +x android/gradlew
+          # Duel en Bluetooth (essai du 31 décembre) : deux fichiers Java et les autorisations.
+          cp java/*.java android/app/src/main/java/com/jfz66/mathapp/web/
+          sed -i 's#</manifest>#    <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30" />\n    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />\n    <uses-feature android:name="android.hardware.bluetooth" android:required="false" />\n</manifest>#' android/app/src/main/AndroidManifest.xml
+          tail -8 android/app/src/main/AndroidManifest.xml
+
+      - name: APK signé
+        run: |
+          KS="$RUNNER_TEMP/release.keystore"
+          echo "$KS_BASE64" | base64 -d > "$KS"
+          ALIAS="$(printf '%s' "$KEY_ALIAS" | tr -d '\r\n ')"
+          if ! keytool -list -keystore "$KS" -storepass "$KS_PASS" -alias "$ALIAS" > /dev/null; then
+            echo "::error::Keystore illisible : mot de passe (ANDROID_KEYSTORE_PASSWORD) ou alias (ANDROID_KEY_ALIAS) incorrect."
+            exit 1
+          fi
+          (cd android && ./gradlew assembleRelease --no-daemon)
+          BT="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)"
+          UNSIGNED="$(find android/app/build/outputs/apk/release -name '*.apk' | head -1)"
+          "$BT/zipalign" -f -p 4 "$UNSIGNED" "$RUNNER_TEMP/aligned.apk"
+          mkdir -p out
+          "$BT/apksigner" sign --ks "$KS" --ks-key-alias "$ALIAS" --ks-pass env:KS_PASS --key-pass env:KEY_PASS \
+            --out out/math-app.apk "$RUNNER_TEMP/aligned.apk"
+          "$BT/apksigner" verify --verbose out/math-app.apk
+
+      - name: Publication dans les Releases
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.${{ env.N }}
+          target_commitish: ${{ github.sha }}
+          name: MathApp v1.0.${{ env.N }}
+          body: |
+            Télécharge **math-app.apk** sur ton téléphone Android, ouvre-le et autorise l'installation.
+
+            Mises à jour automatiques avec Obtainium : https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/jfz66/math-app-releases
+          files: out/math-app.apk
+          make_latest: true
